@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAF7F0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stillstone">
+<title>Stillstone</title>
+<style>
+:root{
+  --bg:#FAF7F0; --card:#FFFFFF; --ink:#2E4057; --sub:#8A8F98; --line:#E3DFD3;
+  --sage:#6B8F71; --sage-deep:#4A6B52; --sage-pale:#EAF0EA; --path:#C9D4C5;
+  --on-sage:#FAF7F0; --dim:rgba(46,64,87,.45); --warn-bg:#FDF6EC; --warn-ink:#8A6D3B;
+}
+[data-theme="dark"]{
+  --bg:#1C2733; --card:#263444; --ink:#EDE9DD; --sub:#8B96A3; --line:#34455A;
+  --sage:#8FAE94; --sage-deep:#A8C3AD; --sage-pale:#2E3F35; --path:#3A4B5C;
+  --on-sage:#16202B; --dim:rgba(10,16,22,.6); --warn-bg:#3A3426; --warn-ink:#D9C08A;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.serif{font-family:Georgia,"Times New Roman",serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+header .brand{font-family:Georgia,serif;font-size:17px;color:var(--ink)}
+header .hicons{display:flex;gap:14px}
+.icobtn{background:none;border:none;color:var(--sub);padding:4px;cursor:pointer;position:relative}
+.icobtn.active{color:var(--sage)}
+.icobtn svg{display:block}
+.badge{position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--sage)}
+main{flex:1;overflow-y:auto;padding:4px 16px 90px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 0 max(10px, env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:none;color:var(--sub);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0}
+nav button.on{color:var(--sage)}
+h1{font-family:Georgia,serif;font-weight:400;font-size:24px;margin:10px 0 2px}
+.sub{color:var(--sub);font-size:13px}
+.small{font-size:12px;color:var(--sub)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.btn{display:block;width:100%;background:var(--sage);color:var(--on-sage);border:none;border-radius:999px;padding:12px 0;font-size:15px;cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.navy{background:var(--ink);color:var(--bg)}
+.btn:active{transform:scale(.98)}
+.chip{display:inline-block;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--sub);background:var(--card);cursor:pointer}
+.chip.on{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.tag{font-size:11px;background:var(--sage-pale);color:var(--sage-deep);padding:2px 9px;border-radius:999px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1}
+input[type=text],input[type=time],input[type=date],select{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;color:var(--ink);outline:none;font-family:inherit}
+input:focus{border-color:var(--sage)}
+.pathwrap{position:relative;padding-left:40px;margin-top:14px}
+.pathline{position:absolute;left:12px;top:14px;bottom:14px;width:2px;background:var(--path)}
+.stone{position:relative;margin-bottom:12px}
+.dot{position:absolute;left:-40px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--path);display:flex;align-items:center;justify-content:center;color:#fff}
+.dot.lit{background:var(--sage)}
+.tick{width:26px;height:26px;border:2px solid var(--path);border-radius:50%;background:var(--card);flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:transparent;padding:0}
+.tick.done{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item .txt{flex:1;font-size:15px}
+.done-txt{text-decoration:line-through;color:var(--sub)}
+.menu{background:none;border:none;color:var(--sub);font-size:18px;cursor:pointer;padding:2px 8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.preset{font-size:13px;text-align:center;padding:11px 0;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer}
+.preset.on{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.preset.soft{opacity:.45}
+.overlay{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;max-width:430px;margin:0 auto;left:50%;transform:translateX(-50%);width:100%}
+.modal-back{position:fixed;inset:0;z-index:50;background:var(--dim);display:flex;align-items:center;justify-content:center;padding:22px}
+.modal{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:20px 18px;width:100%;max-width:360px;max-height:80dvh;overflow-y:auto}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:50;background:var(--bg);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:18px 18px max(20px, env(safe-area-inset-bottom));width:100%;max-width:430px;max-height:80dvh;overflow-y:auto}
+.sheet-back{position:fixed;inset:0;z-index:49;background:var(--dim)}
+.bigstone{width:220px;height:130px;border-radius:65px;background:var(--card);border:1px solid var(--path);overflow:hidden;position:relative}
+.bigstone .fill{position:absolute;left:0;top:0;bottom:0;background:var(--sage-pale);border-right:2px solid var(--sage)}
+[data-theme="dark"] .bigstone .fill{background:#33473B}
+.bigstone .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.time-big{font-size:38px;font-variant-numeric:tabular-nums}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:9px 18px;border-radius:999px;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:85%;text-align:center}
+.toast.show{opacity:1}
+.warnbox{background:var(--warn-bg);color:var(--warn-ink);border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+.daycell{flex:1;text-align:center;padding:8px 0;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;font-size:12px;color:var(--sub)}
+.daycell.on{background:var(--sage);border-color:var(--sage);color:var(--on-sage)}
+.daycell .dnum{font-size:14px;display:block;margin-top:2px}
+.evdot{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--sage);margin-top:3px}
+.daycell.on .evdot{background:var(--on-sage)}
+.statcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.statcard .n{font-size:22px}
+.micbtn{width:44px;height:44px;border-radius:50%;background:var(--sage);color:var(--on-sage);border:none;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.micbtn.listen{background:#B05B4C}
+.linkish{background:none;border:none;color:var(--sage-deep);font-size:13px;cursor:pointer;padding:6px 0}
+.center{text-align:center}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.hidden{display:none}
+</style>
+</head>
+<body data-theme="light">
+<div id="app">
+  <header id="hdr" class="hidden">
+    <span class="brand">Stillstone</span>
+    <span class="hicons">
+      <button class="icobtn" id="hb-bell" onclick="go('reminders')" aria-label="Reminders"></button>
+      <button class="icobtn" id="hb-chart" onclick="go('trends')" aria-label="Trends"></button>
+      <button class="icobtn" id="hb-gear" onclick="go('settings')" aria-label="Settings"></button>
+    </span>
+  </header>
+  <main id="main"></main>
+  <nav id="nav" class="hidden">
+    <button id="tab-path" onclick="go('path')"></button>
+    <button id="tab-blocks" onclick="go('blocks')"></button>
+    <button id="tab-todo" onclick="go('todo')"></button>
+    <button id="tab-cal" onclick="go('cal')"></button>
+  </nav>
+  <div id="layer"></div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+"use strict";
+/* ---------- icons ---------- */
+const I = (d,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ic = {
+  stones:d=>I('<circle cx="7" cy="17" r="3"/><circle cx="14" cy="11" r="2.5"/><circle cx="19" cy="6" r="2"/>',d),
+  clock:d=>I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',d),
+  list:d=>I('<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 5.5l1 1 2-2M4 11.5l1 1 2-2M4 17.5l1 1 2-2"/>',d),
+  cal:d=>I('<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16"/>',d),
+  bell:d=>I('<path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M10 17a2 2 0 0 0 4 0"/>',d),
+  chart:d=>I('<path d="M4 19h16"/><path d="M6 16v-5M11 16V8M16 16v-8"/>',d),
+  gear:d=>I('<circle cx="12" cy="12" r="3"/><path d="M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M17.7 6.3l-1.4 1.4M7.7 16.3l-1.4 1.4"/>',d),
+  mic:d=>I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',d),
+  check:d=>I('<path d="M5 12l5 5L20 7"/>',d),
+  walk:d=>I('<circle cx="13" cy="4" r="2"/><path d="M13 7l-2 5 3 3v5M11 12l-3 2-1 4M14 10l3 2h3"/>',d),
+  x:d=>I('<path d="M6 6l12 12M18 6L6 18"/>',d)
+};
+/* ---------- state ---------- */
+const KEY='stillstone_v1';
+let S = {
+  welcomed:false, theme:'light',
+  energy:{date:'',level:'med'},
+  todos:[], inbox:[], events:[], reminders:[],
+  firstPick:{forDate:'',text:''},
+  firstToday:{date:'',todoId:null,started:false},
+  lastPreset:45, block:null, brk:null, nudgedOn:'',
+  stats:{days:{},defers:{}}
+};
+function save(){ localStorage.setItem(KEY, JSON.stringify(S)); }
+function load(){ try{ const r=localStorage.getItem(KEY); if(r) S=Object.assign(S,JSON.parse(r)); }catch(e){} }
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+function dstr(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function today(){ return dstr(); }
+function tomorrow(){ const d=new Date(); d.setDate(d.getDate()+1); return dstr(d); }
+function dayStat(ds){ ds=ds||today(); if(!S.stats.days[ds]) S.stats.days[ds]={added:0,done:0,blocks:0,focus:0,first:0,hours:{}}; return S.stats.days[ds]; }
+const PRESETS=[20,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240];
+function plabel(m){ if(m<60) return m+'m'; const h=Math.floor(m/60), r=m%60; return r? h+'h '+r : h+'h'; }
+function openTodos(){ return S.todos.filter(t=>!t.done && (!t.snoozeTo || t.snoozeTo<=today())); }
+function snoozedTodos(){ return S.todos.filter(t=>!t.done && t.snoozeTo && t.snoozeTo>today()); }
+function byId(id){ return S.todos.find(t=>t.id===id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+/* ---------- day rollover ---------- */
+function rollover(){
+  const td=today();
+  S.todos = S.todos.filter(t=>!(t.done && t.doneDate && t.doneDate<td));
+  S.todos.forEach(t=>{ if(!t.done && t.snoozeTo && t.snoozeTo<=td){ t.back=true; t.snoozeTo=null; } });
+  if(S.energy.date!==td){ S.energy={date:td,level:'med'}; }
+  if(S.firstToday.date!==td){
+    let tid=null, picked=false;
+    if(S.firstPick.forDate===td && S.firstPick.text){
+      let ex=S.todos.find(t=>!t.done && t.text.toLowerCase()===S.firstPick.text.toLowerCase());
+      if(!ex){ ex={id:uid(),text:S.firstPick.text,done:false,created:td,snoozeTo:null,defers:0,steps:null,back:false}; S.todos.unshift(ex); dayStat().added++; }
+      tid=ex.id; picked=true;
+    } else { const o=openTodos(); if(o.length) tid=o[0].id; }
+    S.firstToday={date:td,todoId:tid,started:false,picked:picked};
+  }
+  save();
+}
+/* ---------- toast ---------- */
+let toastT=null;
+function toast(msg,ms){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'), ms||2200); }
+/* ---------- chime ---------- */
+function chime(kind){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const notes = kind==='soft'? [523.25,659.25] : [659.25,523.25];
+    notes.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(ctx.destination);
+      const t=ctx.currentTime + i*0.28;
+      g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.09,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+0.6);
+      o.start(t); o.stop(t+0.65);
+    });
+  }catch(e){}
+}
+/* ---------- notifications ---------- */
+function askNotif(cb){
+  if(!('Notification' in window)){ toast('This browser has no pop-up alerts. In-app ones still work.'); if(cb)cb(); return; }
+  if(Notification.permission==='granted'){ if(cb)cb(); return; }
+  if(Notification.permission==='denied'){ toast('Pop-ups are blocked in browser settings. In-app alerts still work.'); if(cb)cb(); return; }
+  Notification.requestPermission().then(()=>{ render(); if(cb)cb(); });
+}
+function sysNotify(title,body){
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  if(navigator.serviceWorker && navigator.serviceWorker.controller){
+    navigator.serviceWorker.controller.postMessage({type:'notify',title:title,body:body||''});
+  } else if(navigator.serviceWorker && navigator.serviceWorker.getRegistration){
+    navigator.serviceWorker.getRegistration().then(reg=>{
+      if(reg) reg.showNotification(title,{body:body||'',icon:'icon-192.png',tag:'stillstone'});
+      else try{ new Notification(title,{body:body||'',tag:'stillstone'}); }catch(e){}
+    }).catch(()=>{ try{ new Notification(title,{body:body||'',tag:'stillstone'}); }catch(e){} });
+  } else {
+    try{ new Notification(title,{body:body||'',tag:'stillstone'}); }catch(e){}
+  }
+}
+/* ---------- routing ---------- */
+let route='path', calSel=today();
+function go(r){ route=r; render(); window.scrollTo(0,0); }
+function render(){
+  const hdr=document.getElementById('hdr'), nav=document.getElementById('nav'), main=document.getElementById('main');
+  document.body.dataset.theme=S.theme;
+  if(!S.welcomed){ hdr.classList.add('hidden'); nav.classList.add('hidden'); main.innerHTML=vWelcome(); return; }
+  hdr.classList.remove('hidden'); nav.classList.remove('hidden');
+  document.getElementById('hb-bell').innerHTML=ic.bell(18);
+  document.getElementById('hb-chart').innerHTML=ic.chart(18);
+  document.getElementById('hb-gear').innerHTML=ic.gear(18);
+  const tabs={path:['Path',ic.stones(20)],blocks:['Blocks',ic.clock(20)],todo:['To-do',ic.list(20)],cal:['Calendar',ic.cal(20)]};
+  for(const k in tabs){ const b=document.getElementById('tab-'+(k==='cal'?'cal':k)); b.innerHTML=tabs[k][1]+'<span>'+tabs[k][0]+'</span>'; b.className=(route===k?'on':''); }
+  const views={path:vPath,blocks:vBlocks,todo:vTodo,cal:vCal,reminders:vRem,trends:vTrends,settings:vSettings};
+  main.innerHTML=(views[route]||vPath)();
+  const inp=document.getElementById('todo-in'); if(inp&&route==='todo'&&focusAdd){ inp.focus(); focusAdd=false; }
+}
+let focusAdd=false;
+/* ---------- welcome ---------- */
+function vWelcome(){
+  return `<div style="min-height:88dvh;display:flex;flex-direction:column;justify-content:center" class="center">
+    <div style="display:flex;gap:7px;justify-content:center;align-items:flex-end">
+      <span style="width:16px;height:16px;border-radius:50%;background:var(--path)"></span>
+      <span style="width:23px;height:23px;border-radius:50%;background:#9BB39A"></span>
+      <span style="width:30px;height:30px;border-radius:50%;background:var(--sage)"></span>
+    </div>
+    <h1 style="font-size:30px;margin-top:18px">Stillstone</h1>
+    <p class="sub">One small step starts the day.</p>
+    <button class="btn mt20" style="max-width:240px;margin:22px auto 0" onclick="S.welcomed=true;save();render()">Begin</button>
+    <p class="small mt16">Everything saves itself on this device.</p>
+  </div>`;
+}
+/* ---------- path (home) ---------- */
+function greet(){ const h=new Date().getHours(); return h<12?'Good morning.':h<18?'Good afternoon.':'Good evening.'; }
+function vPath(){
+  const td=today(), first=S.firstToday.todoId?byId(S.firstToday.todoId):null;
+  const open=openTodos().filter(t=>!first||t.id!==first.id);
+  const doneToday=S.todos.filter(t=>t.done&&t.doneDate===td);
+  const low=S.energy.level==='low';
+  let rest=open.slice(0,4);
+  if(low) rest=[...open].sort((a,b)=>taskSize(a)-taskSize(b)).slice(0,4);
+  let h=`<h1>${greet()}</h1><p class="sub">${new Date().toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</p>`;
+  h+=`<div class="row mt12"><span class="small">Energy?</span>`;
+  ['low','med','high'].forEach(l=>{ h+=`<button class="chip ${S.energy.level===l?'on':''}" onclick="setEnergy('${l}')">${l[0].toUpperCase()+l.slice(1)}</button>`; });
+  h+=`</div>`;
+  if(low) h+=`<p class="small mt8">Low is fine. Small stones only today.</p>`;
+  h+=`<div class="pathwrap"><div class="pathline"></div>`;
+  if(first && !first.done){
+    h+=`<div class="stone"><span class="dot lit">${ic.check(13)}</span>
+      <div class="card" style="border-color:var(--sage)">
+        <div class="small" style="color:var(--sage-deep)">First today${S.firstToday.picked?' · you picked this last night':''}</div>
+        <div style="font-size:16px;margin:4px 0 10px">${esc(stepLabel(first))}</div>
+        <button class="btn" onclick="startBlockFor('${first.id}')">Start · ${plabel(S.lastPreset)}</button>
+      </div></div>`;
+  } else if(!first && open.length===0 && doneToday.length===0){
+    h+=`<div class="stone"><span class="dot">${ic.check(13)}</span><div class="card"><div class="small">No stones yet.</div><div style="font-size:15px;margin:4px 0 10px">Add one small thing to start.</div><button class="btn ghost" onclick="focusAdd=true;go('todo')">Add a task</button></div></div>`;
+  }
+  rest.forEach(t=>{
+    h+=`<div class="stone"><span class="dot"></span>
+      <div class="card row" style="padding:10px 14px">
+        <button class="tick" onclick="toggleTodo('${t.id}')" aria-label="Finish">${ic.check(13)}</button>
+        <span class="grow" style="font-size:14px">${esc(stepLabel(t))}</span>
+        ${t.back?'<span class="tag">back today</span>':''}
+        ${low&&taskSize(t)<2?'<span class="tag">small</span>':''}
+      </div></div>`;
+  });
+  if(open.length>4) h+=`<div class="stone"><span class="dot" style="background:transparent"></span><button class="linkish" onclick="go('todo')">+ ${open.length-4} more on the list</button></div>`;
+  doneToday.slice(0,3).forEach(t=>{
+    h+=`<div class="stone"><span class="dot lit">${ic.check(13)}</span><div class="row" style="padding:8px 2px"><span class="done-txt" style="font-size:14px">${esc(t.text)}</span></div></div>`;
+  });
+  h+=`</div>`;
+  const hour=new Date().getHours();
+  if(hour>=20){
+    const set=S.firstPick.forDate===tomorrow()&&S.firstPick.text;
+    h+= set? `<div class="card mt12"><div class="small" style="color:var(--sage-deep)">Tomorrow's first stone</div><div style="margin-top:3px">${esc(S.firstPick.text)}</div><button class="linkish" onclick="openNudge()">Change it</button></div>`
+      : `<div class="card mt12"><div class="small">Before bed</div><div style="margin:3px 0 10px;font-size:15px">Pick tomorrow's first stone.</div><button class="btn navy" onclick="openNudge()">Pick it now</button></div>`;
+  }
+  return h;
+}
+function taskSize(t){ if(t.steps&&t.steps.length) return 1; return t.text.length<28?1:2; }
+function stepLabel(t){
+  if(t.steps&&t.steps.length){ const i=t.steps.findIndex(s=>!s.done); if(i>=0) return 'Step '+(i+1)+' of '+t.steps.length+': '+t.steps[i].text; }
+  return t.text;
+}
+function setEnergy(l){ S.energy={date:today(),level:l}; save(); render(); if(l==='low') toast('Okay. Short and small today.'); }
+/* ---------- todo ---------- */
+function vTodo(){
+  const open=openTodos(), later=snoozedTodos(), td=today();
+  const doneToday=S.todos.filter(t=>t.done&&t.doneDate===td);
+  const low=S.energy.level==='low';
+  let list=[...open]; if(low) list.sort((a,b)=>taskSize(a)-taskSize(b));
+  let h=`<h1>To-do</h1>`;
+  h+=`<div class="row mt12"><input type="text" id="todo-in" placeholder="Add a task" maxlength="80" onkeydown="if(event.key==='Enter')addTodo()">
+      <button class="micbtn" id="mic-todo" onclick="voice('todo')" aria-label="Say it">${ic.mic(19)}</button></div>`;
+  if(open.length>5) h+=`<div class="warnbox">Today's getting full. <button class="linkish" style="color:inherit;text-decoration:underline;padding:0" onclick="openMatters()">Keep what matters</button></div>`;
+  list.forEach(t=>{ h+=todoRow(t); });
+  if(doneToday.length){ h+=`<p class="small mt16">Done today</p>`; doneToday.forEach(t=>{ h+=todoRow(t); }); }
+  if(later.length){
+    h+=`<p class="small mt16">Later — it comes back, promise</p>`;
+    later.forEach(t=>{ h+=`<div class="item"><span class="tick" style="opacity:.4"></span><span class="txt" style="color:var(--sub)">${esc(t.text)}</span><span class="small">${retLabel(t.snoozeTo)}</span></div>`; });
+  }
+  if(S.inbox.length) h+=`<button class="btn ghost mt16" onclick="openInbox()">Sort saved thoughts (${S.inbox.length})</button>`;
+  return h;
+}
+function todoRow(t){
+  return `<div class="item">
+    <button class="tick ${t.done?'done':''}" onclick="toggleTodo('${t.id}')" aria-label="Finish">${ic.check(13)}</button>
+    <span class="txt ${t.done?'done-txt':''}">${esc(t.done?t.text:stepLabel(t))}</span>
+    ${t.back&&!t.done?'<span class="tag">back today</span>':''}
+    ${!t.done?`<button class="menu" onclick="openTaskMenu('${t.id}')" aria-label="More">⋯</button>`:''}
+  </div>`;
+}
+function retLabel(ds){ if(ds===tomorrow()) return 'tomorrow'; const d=new Date(ds+'T12:00'); return d.toLocaleDateString(undefined,{weekday:'short'}); }
+function addTodo(txt){
+  const inp=document.getElementById('todo-in');
+  const text=(txt!==undefined?txt:(inp?inp.value:'')).trim();
+  if(!text) return;
+  S.todos.push({id:uid(),text,done:false,created:today(),snoozeTo:null,defers:0,steps:null,back:false});
+  dayStat().added++;
+  if(!S.firstToday.todoId){ S.firstToday.todoId=S.todos[S.todos.length-1].id; }
+  save(); if(inp) inp.value='';
+  render();
+  if(openTodos().length>5) toast("Today's getting full. That's okay — keep it light.");
+  const i2=document.getElementById('todo-in'); if(i2&&txt===undefined) i2.focus();
+}
+function toggleTodo(id){
+  const t=byId(id); if(!t) return;
+  if(!t.done && t.steps && t.steps.length){
+    const i=t.steps.findIndex(s=>!s.done);
+    if(i>=0 && i<t.steps.length-1){ t.steps[i].done=true; save(); render(); toast('Step done. Next one is small too.'); return; }
+    if(i>=0) t.steps[i].done=true;
+  }
+  t.done=!t.done;
+  if(t.done){ t.doneDate=today(); dayStat().done++;
+    if(S.firstToday.todoId===id){ toast('First one done. That was the hard part.',3200); chime('soft'); }
+  } else { t.doneDate=null; dayStat().done=Math.max(0,dayStat().done-1); }
+  save(); render();
+}
+/* task menu / snooze / split */
+function openTaskMenu(id){
+  const t=byId(id); if(!t) return;
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 4px">${esc(t.text)}</h3>
+  <p class="small" style="margin:0 0 12px">${t.defers?('Moved '+t.defers+' time'+(t.defers>1?'s':'')+'. No shame — time to make it smaller.'):''}</p>
+  <button class="btn ghost" onclick="closeLayer();openSnooze('${id}')">Move it (snooze)</button>
+  <button class="btn ghost mt8" onclick="closeLayer();openSplit('${id}')">Split into small steps</button>
+  <button class="btn ghost mt8" onclick="makeFirst('${id}')">Make it my first stone</button>
+  <button class="btn ghost mt8" style="color:#B05B4C" onclick="delTodo('${id}')">Delete</button>`);
+}
+function makeFirst(id){ S.firstToday.todoId=id; S.firstToday.started=false; save(); closeLayer(); go('path'); toast('Set as your first stone.'); }
+function delTodo(id){ S.todos=S.todos.filter(t=>t.id!==id); if(S.firstToday.todoId===id)S.firstToday.todoId=null; save(); closeLayer(); render(); }
+function openSnooze(id){
+  const t=byId(id); if(!t)return;
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 2px">Move "${esc(t.text)}"</h3>
+  <p class="small" style="margin:0 0 12px">It will come back on its own.</p>
+  <button class="btn ghost" onclick="snooze('${id}','${tomorrow()}')">Tomorrow</button>
+  <button class="btn ghost mt8" onclick="snooze('${id}','${weekendStr()}')">This weekend</button>
+  <div class="row mt8"><input type="date" id="snz-date" min="${tomorrow()}"><button class="btn" style="width:auto;padding:11px 18px" onclick="snooze('${id}',document.getElementById('snz-date').value)">Pick</button></div>`);
+}
+function weekendStr(){ const d=new Date(); const add=(6-d.getDay()+7)%7||7; d.setDate(d.getDate()+add); return dstr(d); }
+function snooze(id,ds){
+  if(!ds) return;
+  const t=byId(id); if(!t)return;
+  t.snoozeTo=ds; t.defers=(t.defers||0)+1; t.back=false;
+  S.stats.defers[t.text]=(S.stats.defers[t.text]||0)+1;
+  if(S.firstToday.todoId===id) S.firstToday.todoId=null;
+  save(); closeLayer(); render(); toast('Moved. It will come back — later really happens here.');
+}
+function openSplit(id){
+  const t=byId(id); if(!t)return;
+  let rows=''; for(let i=0;i<5;i++){ const v=t.steps&&t.steps[i]?esc(t.steps[i].text):''; rows+=`<input type="text" class="mt8" id="sp-${i}" placeholder="Step ${i+1}${i>1?' (optional)':''}" value="${v}" maxlength="60">`; }
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 2px">Split it small</h3>
+  <p class="small" style="margin:0 0 6px">Tiny steps. You'll only see one at a time.</p>
+  ${rows}<button class="btn mt12" onclick="saveSplit('${id}')">Save steps</button>`);
+}
+function saveSplit(id){
+  const t=byId(id); if(!t)return;
+  const steps=[]; for(let i=0;i<5;i++){ const v=document.getElementById('sp-'+i).value.trim(); if(v) steps.push({text:v,done:false}); }
+  t.steps=steps.length?steps:null; save(); closeLayer(); render(); toast(steps.length?'Split into '+steps.length+' small steps.':'Steps cleared.');
+}
+/* matters rescue */
+function openMatters(){
+  const open=openTodos();
+  let rows=open.map(t=>`<label class="item" style="cursor:pointer"><input type="checkbox" data-mid="${t.id}" style="width:18px;height:18px;accent-color:var(--sage)"><span class="txt">${esc(t.text)}</span></label>`).join('');
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 2px">What matters today?</h3>
+  <p class="small" style="margin:0 0 8px">Pick 1 or 2. The rest move to tomorrow — safe, not gone.</p>
+  ${rows}<button class="btn mt12" onclick="applyMatters()">Keep these</button>`);
+}
+function applyMatters(){
+  const picks=[...document.querySelectorAll('[data-mid]:checked')].map(x=>x.dataset.mid);
+  if(!picks.length){ toast('Pick at least one.'); return; }
+  if(picks.length>2){ toast('Just 1 or 2 — small is the point.'); return; }
+  openTodos().forEach(t=>{ if(!picks.includes(t.id)){ t.snoozeTo=tomorrow(); t.defers=(t.defers||0)+1; } });
+  if(!picks.includes(S.firstToday.todoId)) S.firstToday.todoId=picks[0];
+  save(); closeLayer(); render(); toast('Lighter now. '+picks.length+' thing'+(picks.length>1?'s':'')+' today.');
+}
+/* ---------- blocks ---------- */
+let selPreset=null, selTask=null;
+function vBlocks(){
+  if(S.block) { setTimeout(showRun,0); }
+  selPreset=selPreset||S.lastPreset;
+  const first=S.firstToday.todoId?byId(S.firstToday.todoId):null;
+  if(selTask===null) selTask=first&&!first.done?first.id:(openTodos()[0]?openTodos()[0].id:'');
+  const low=S.energy.level==='low';
+  let h=`<h1>Work block</h1><p class="sub">${low?'Low energy? Short is smart.':'Pick a time. Then just start.'}</p>`;
+  h+=`<div class="grid4 mt12">`;
+  PRESETS.forEach(m=>{ h+=`<button class="preset ${selPreset===m?'on':''} ${low&&m>60?'soft':''}" onclick="selPreset=${m};render()">${plabel(m)}</button>`; });
+  h+=`</div>`;
+  const opts=openTodos().map(t=>`<option value="${t.id}" ${selTask===t.id?'selected':''}>${esc(stepLabel(t))}</option>`).join('');
+  h+=`<p class="small mt16" style="margin-bottom:6px">Working on</p>
+  <select onchange="selTask=this.value">${opts}<option value="" ${selTask===''?'selected':''}>Just focus (no task)</option></select>
+  <button class="btn mt16" onclick="startBlock()">Start block</button>
+  <p class="small center mt12">Silent while it runs. A soft chime at the end.</p>`;
+  return h;
+}
+function startBlockFor(id){ selTask=id; selPreset=S.lastPreset; startBlock(); }
+function startBlock(){
+  const mins=selPreset||S.lastPreset; S.lastPreset=mins;
+  const t=selTask?byId(selTask):null;
+  S.block={mins, taskId:t?t.id:null, taskText:t?stepLabel(t):'Just focus', start:Date.now(), end:Date.now()+mins*60000};
+  if(t && S.firstToday.todoId===t.id){ S.firstToday.started=true; dayStat().first=1; }
+  save(); showRun();
+}
+function showRun(){
+  if(!S.block) return;
+  const total=S.block.mins*60000, left=Math.max(0,S.block.end-Date.now());
+  const pct=Math.min(100,Math.round((1-left/total)*100));
+  const mm=Math.floor(left/60000), ss=Math.floor((left%60000)/1000);
+  const tt= mm>=60 ? Math.floor(mm/60)+':'+pad(mm%60)+':'+pad(ss) : mm+':'+pad(ss);
+  layer(`<div class="overlay">
+    <div class="bigstone"><div class="fill" style="width:${pct}%"></div>
+      <div class="face"><span class="time-big" id="run-time">${tt}</span><span class="small">of ${plabel(S.block.mins)}</span></div></div>
+    <p class="mt16" style="font-size:16px">${esc(S.block.taskText)}</p>
+    <button class="chip mt16" style="display:flex;align-items:center;gap:8px;padding:10px 16px" onclick="openCapture()">${ic.mic(15)} Save a thought — stay on track</button>
+    <button class="linkish mt20" onclick="endBlock(false)">End early</button>
+    <p class="small mt8">Quiet until the end.</p>
+  </div>`);
+}
+function tickBlock(){
+  if(S.block){
+    if(Date.now()>=S.block.end){ endBlock(true); return; }
+    if(document.getElementById('run-time')) showRun();
+    else if(!document.querySelector('.modal-back')&&!document.querySelector('.sheet')) showRun();
+  }
+  if(S.brk){
+    if(Date.now()>=S.brk.end){ endBreak(); return; }
+    if(document.getElementById('brk-time')) showBreak();
+  }
+}
+function endBlock(natural){
+  const b=S.block; if(!b) return;
+  const focusMin=Math.max(1,Math.round((Math.min(Date.now(),b.end)-b.start)/60000));
+  const st=dayStat(); st.blocks++; st.focus+=focusMin;
+  const hr=new Date().getHours(); st.hours[hr]=(st.hours[hr]||0)+focusMin;
+  S.block=null; save();
+  if(natural){ chime('soft'); sysNotify('Block done','Nice work. Time for a break.'); }
+  const wasFirst=b.taskId&&S.firstToday.todoId===b.taskId;
+  layer(`<div class="overlay center">
+    <span style="color:var(--sage)">${ic.check(30)}</span>
+    <h1 style="margin-top:8px">Nice work.</h1>
+    <p class="sub">${focusMin} min on ${esc(b.taskText)}</p>
+    ${wasFirst?'<p class="small mt8" style="color:var(--sage-deep)">You started the hard one. That counts double.</p>':''}
+    <div style="width:100%;max-width:280px" class="mt20">
+      <button class="btn" style="display:flex;align-items:center;justify-content:center;gap:8px" onclick="startBreak()">${ic.walk(16)} Walk it off · 10 min</button>
+      ${b.taskId?`<button class="btn ghost mt8" onclick="closeLayer();toggleTodo('${b.taskId}');go('path')">Mark it done</button>`:''}
+      ${S.inbox.length?`<button class="btn ghost mt8" onclick="openInbox()">Sort thoughts (${S.inbox.length})</button>`:''}
+      <button class="btn ghost mt8" onclick="closeLayer();go('blocks')">Next block</button>
+      <button class="linkish mt8" onclick="closeLayer();go('path')">Back to the path</button>
+    </div>
+  </div>`);
+}
+function startBreak(){ S.brk={end:Date.now()+10*60000}; save(); showBreak(); }
+function showBreak(){
+  if(!S.brk) return;
+  const left=Math.max(0,S.brk.end-Date.now());
+  const mm=Math.floor(left/60000), ss=Math.floor((left%60000)/1000);
+  layer(`<div class="overlay center">
+    <span style="color:var(--sage)">${ic.walk(30)}</span>
+    <h1 style="margin-top:8px">Walk it off.</h1>
+    <p class="time-big" style="margin:8px 0" id="brk-time">${mm}:${pad(ss)}</p>
+    <p class="small">I'll call you back. Promise.</p>
+    <button class="linkish mt20" onclick="endBreak()">Skip the rest</button>
+  </div>`);
+}
+function endBreak(){
+  S.brk=null; save(); chime('back'); sysNotify("Break's over","Your next stone is waiting.");
+  const first=S.firstToday.todoId?byId(S.firstToday.todoId):null;
+  const next=(first&&!first.done)?first:openTodos()[0];
+  layer(`<div class="modal-back"><div class="modal center">
+    <h3 class="serif" style="font-weight:400;margin:0">Break's over.</h3>
+    ${next?`<p class="sub mt8">Next stone: ${esc(stepLabel(next))}</p>
+    <button class="btn mt12" onclick="closeLayer();startBlockFor('${next.id}')">Start · ${plabel(S.lastPreset)}</button>`:'<p class="sub mt8">The path is clear. Nice.</p>'}
+    <button class="btn ghost mt8" onclick="closeLayer();go('path')">Back to the path</button>
+  </div></div>`);
+}
+/* capture / inbox */
+function openCapture(){
+  layer(`<div class="modal-back" onclick="if(event.target===this){closeLayer();if(S.block)showRun()}"><div class="modal">
+    <h3 class="serif" style="font-weight:400;margin:0 0 2px">Save a thought</h3>
+    <p class="small" style="margin:0 0 10px">It waits in your inbox. Timer keeps going.</p>
+    <div class="row"><input type="text" id="cap-in" placeholder="Say it or type it" maxlength="120" onkeydown="if(event.key==='Enter')saveCapture()">
+    <button class="micbtn" id="mic-cap" onclick="voice('cap')" aria-label="Say it">${ic.mic(19)}</button></div>
+    <button class="btn mt12" onclick="saveCapture()">Got it</button>
+  </div></div>`, true);
+  setTimeout(()=>{const i=document.getElementById('cap-in'); if(i)i.focus();},50);
+}
+function saveCapture(){
+  const v=document.getElementById('cap-in').value.trim();
+  if(v){ S.inbox.push({id:uid(),text:v,ts:Date.now()}); save(); toast('Got it. Back to it.'); }
+  closeLayer(); if(S.block) showRun();
+}
+function openInbox(){
+  if(!S.inbox.length){ toast('Inbox is empty. Clean.'); return; }
+  let rows=S.inbox.map(n=>`<div class="card mt8" id="ib-${n.id}"><div style="font-size:14px">${esc(n.text)}</div>
+    <div class="row mt8">
+      <button class="chip" onclick="inboxTask('${n.id}')">Make a task</button>
+      <button class="chip" onclick="inboxRemind('${n.id}')">Remind me</button>
+      <button class="chip" onclick="inboxDrop('${n.id}')">Drop it</button>
+    </div></div>`).join('');
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 2px">Saved thoughts</h3>
+  <p class="small" style="margin:0">Quick sort. Three taps max.</p>${rows}`);
+}
+function inboxTask(id){ const n=S.inbox.find(x=>x.id===id); if(!n)return; addTodo(n.text); S.inbox=S.inbox.filter(x=>x.id!==id); save(); const el=document.getElementById('ib-'+id); if(el)el.remove(); toast('On the list.'); if(!S.inbox.length)closeLayer(); }
+function inboxDrop(id){ S.inbox=S.inbox.filter(x=>x.id!==id); save(); const el=document.getElementById('ib-'+id); if(el)el.remove(); if(!S.inbox.length){closeLayer();render();} }
+function inboxRemind(id){ const n=S.inbox.find(x=>x.id===id); if(!n)return; S.inbox=S.inbox.filter(x=>x.id!==id); save(); closeLayer(); remPrefill=n.text; go('reminders'); }
+/* ---------- voice ---------- */
+let recog=null;
+function voice(target){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=document.getElementById('mic-'+target);
+  if(!SR){ toast('No mic here — typing works too.'); const i=document.getElementById(target==='cap'?'cap-in':'todo-in'); if(i)i.focus(); return; }
+  if(recog){ try{recog.stop();}catch(e){} recog=null; if(btn)btn.classList.remove('listen'); return; }
+  recog=new SR(); recog.lang='en-US'; recog.interimResults=false;
+  if(btn)btn.classList.add('listen');
+  recog.onresult=e=>{
+    const t=e.results[0][0].transcript;
+    if(target==='cap'){ const i=document.getElementById('cap-in'); if(i)i.value=t; saveCapture(); }
+    else if(target==='todo'){ addTodo(t); toast('Heard you. Added.'); }
+  };
+  recog.onend=()=>{ if(btn)btn.classList.remove('listen'); recog=null; };
+  recog.onerror=()=>{ toast("Didn't catch that. Try again or type it."); if(btn)btn.classList.remove('listen'); recog=null; };
+  try{ recog.start(); }catch(e){ recog=null; if(btn)btn.classList.remove('listen'); }
+}
+/* ---------- calendar ---------- */
+function vCal(){
+  let h=`<h1>Calendar</h1><p class="sub">Plans with a time. Tasks live in To-do.</p>`;
+  h+=`<div class="row mt12" style="gap:5px">`;
+  for(let i=0;i<7;i++){
+    const d=new Date(); d.setDate(d.getDate()+i); const ds=dstr(d);
+    const has=S.events.some(e=>e.date===ds);
+    h+=`<button class="daycell ${calSel===ds?'on':''}" onclick="calSel='${ds}';render()">${d.toLocaleDateString(undefined,{weekday:'short'})[0]}<span class="dnum">${d.getDate()}</span>${has?'<span class="evdot"></span>':'<span style="height:7px;display:block"></span>'}</button>`;
+  }
+  h+=`</div>`;
+  const evs=S.events.filter(e=>e.date===calSel).sort((a,b)=>a.time<b.time?-1:1);
+  const selD=new Date(calSel+'T12:00');
+  h+=`<p class="small mt16">${selD.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})}</p>`;
+  if(evs.length>=3) h+=`<div class="warnbox">This day is getting full. That's okay — keep it light.</div>`;
+  if(!evs.length) h+=`<p class="sub mt8">Nothing here. A free day is a good day.</p>`;
+  evs.forEach(e=>{
+    h+=`<div class="card mt8 row"><div class="grow"><div style="font-size:15px">${esc(e.title)}</div><div class="small">${fmtTime(e.time)}</div></div>
+    <button class="icobtn" onclick="delEvent('${e.id}')" aria-label="Remove">${ic.x(15)}</button></div>`;
+  });
+  h+=`<div class="card mt16"><p class="small" style="margin:0 0 8px">Add to this day</p>
+    <input type="text" id="ev-title" placeholder="What is it?" maxlength="60">
+    <div class="row mt8"><input type="time" id="ev-time" value="09:00"><button class="btn" style="width:auto;padding:11px 20px" onclick="addEvent()">Add</button></div></div>`;
+  return h;
+}
+function fmtTime(t){ const[h,m]=t.split(':').map(Number); const ap=h>=12?'pm':'am'; const hh=h%12||12; return hh+':'+pad(m)+' '+ap; }
+function addEvent(){
+  const ti=document.getElementById('ev-title').value.trim(), tm=document.getElementById('ev-time').value;
+  if(!ti||!tm){ toast('Give it a name and a time.'); return; }
+  S.events.push({id:uid(),title:ti,date:calSel,time:tm}); save(); render(); toast('On the calendar.');
+}
+function delEvent(id){ S.events=S.events.filter(e=>e.id!==id); save(); render(); }
+/* ---------- reminders ---------- */
+let remPrefill='';
+function vRem(){
+  const list=[...S.reminders].sort((a,b)=>a.time<b.time?-1:1);
+  let h=`<h1>Reminders</h1><p class="sub">Like an alarm. Pops up, and repeats until you tap Done.</p>`;
+  if('Notification' in window && Notification.permission!=='granted')
+    h+=`<div class="warnbox">Pop-ups are off. <button class="linkish" style="color:inherit;text-decoration:underline;padding:0" onclick="askNotif()">Turn them on</button> so nothing slips by.</div>`;
+  list.forEach(r=>{
+    h+=`<div class="card mt8 row"><div class="grow">
+      <div style="font-size:15px;${r.active?'':'color:var(--sub);text-decoration:line-through'}">${esc(r.text)}</div>
+      <div class="small">${fmtTime(r.time)} · ${r.repeat==='once'?'once':r.repeat}</div></div>
+      <button class="chip" onclick="toggleRem('${r.id}')">${r.active?'On':'Off'}</button>
+      <button class="icobtn" onclick="delRem('${r.id}')" aria-label="Remove">${ic.x(15)}</button></div>`;
+  });
+  if(!list.length) h+=`<p class="sub mt12">None yet.</p>`;
+  h+=`<div class="card mt16"><p class="small" style="margin:0 0 8px">New reminder</p>
+    <input type="text" id="rem-text" placeholder="Call the dentist" value="${esc(remPrefill)}" maxlength="80">
+    <div class="row mt8"><input type="time" id="rem-time" value="${pad(new Date().getHours())}:${pad(new Date().getMinutes())}">
+    <select id="rem-rep" style="width:auto"><option value="once">Once</option><option value="daily">Daily</option><option value="weekly">Weekly</option></select></div>
+    <button class="btn mt12" onclick="addRem()">Set reminder</button></div>`;
+  remPrefill='';
+  return h;
+}
+function nextFireFor(time,repeat,from){
+  const [h,m]=time.split(':').map(Number);
+  const d=new Date(from||Date.now()); d.setHours(h,m,0,0);
+  while(d.getTime()<=(from||Date.now())){ d.setDate(d.getDate()+(repeat==='weekly'?7:1)); }
+  return d.getTime();
+}
+function addRem(){
+  const text=document.getElementById('rem-text').value.trim();
+  const time=document.getElementById('rem-time').value;
+  const rep=document.getElementById('rem-rep').value;
+  if(!text||!time){ toast('Give it words and a time.'); return; }
+  const [h,m]=time.split(':').map(Number);
+  const d=new Date(); d.setHours(h,m,0,0);
+  const next = d.getTime()>Date.now()? d.getTime() : (rep==='once'? d.getTime()+86400000 : nextFireFor(time,rep));
+  S.reminders.push({id:uid(),text,time,repeat:rep,active:true,next});
+  save(); askNotif(); render(); toast('Set. It will find you.');
+}
+function toggleRem(id){ const r=S.reminders.find(x=>x.id===id); if(!r)return; r.active=!r.active; if(r.active) r.next=nextFireFor(r.time,r.repeat); save(); render(); }
+function delRem(id){ S.reminders=S.reminders.filter(x=>x.id!==id); save(); render(); }
+let firing=null;
+function checkReminders(){
+  const now=Date.now();
+  if(!firing){
+    const r=S.reminders.find(x=>x.active && x.next<=now);
+    if(r){
+      firing=r.id;
+      sysNotify(r.text,'Reminder · '+fmtTime(r.time));
+      chime('soft');
+      r.next=now+5*60000; save();
+      layer(`<div class="modal-back"><div class="modal center">
+        <span style="color:var(--sage)">${ic.bell(26)}</span>
+        <h3 class="serif" style="font-weight:400;margin:8px 0 2px">${esc(r.text)}</h3>
+        <p class="small">${fmtTime(r.time)}</p>
+        <button class="btn mt12" onclick="remDone('${r.id}')">Done</button>
+        <button class="btn ghost mt8" onclick="remSnooze('${r.id}')">5 more min</button>
+      </div></div>`, true);
+    }
+  }
+  const hr=new Date().getHours();
+  if(S.welcomed && hr>=21 && S.nudgedOn!==today() && !(S.firstPick.forDate===tomorrow()&&S.firstPick.text) && !firing && !S.block){
+    S.nudgedOn=today(); save();
+    sysNotify('Before bed','Pick tomorrow’s first stone. 10 seconds.');
+    openNudge();
+  }
+}
+function remDone(id){
+  const r=S.reminders.find(x=>x.id===id); firing=null; closeLayer();
+  if(!r) return;
+  if(r.repeat==='once'){ r.active=false; }
+  else { r.next=nextFireFor(r.time,r.repeat); }
+  save(); render();
+}
+function remSnooze(id){ const r=S.reminders.find(x=>x.id===id); firing=null; closeLayer(); if(!r)return; r.next=Date.now()+5*60000; save(); toast('Okay. 5 minutes.'); }
+/* bedtime nudge */
+function openNudge(){
+  layer(`<div class="modal-back" onclick="if(event.target===this)closeLayer()"><div class="modal">
+    <h3 class="serif" style="font-weight:400;margin:0 0 2px">Tomorrow's first stone</h3>
+    <p class="small" style="margin:0 0 10px">One small thing. Morning-you won't have to think.</p>
+    <input type="text" id="fp-in" placeholder="One small thing" value="${S.firstPick.forDate===tomorrow()?esc(S.firstPick.text):''}" maxlength="80" onkeydown="if(event.key==='Enter')saveFirstPick()">
+    <button class="btn mt12" onclick="saveFirstPick()">That's the one</button>
+    <button class="linkish mt8" style="width:100%;text-align:center" onclick="closeLayer()">Not now</button>
+  </div></div>`, true);
+  setTimeout(()=>{const i=document.getElementById('fp-in'); if(i)i.focus();},50);
+}
+function saveFirstPick(){
+  const v=document.getElementById('fp-in').value.trim();
+  if(!v){ toast('Just one small thing.'); return; }
+  S.firstPick={forDate:tomorrow(),text:v}; save(); closeLayer(); render(); toast('Saved. Tomorrow starts easy.');
+}
+/* ---------- trends ---------- */
+function vTrends(){
+  const days=[]; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); days.push(dstr(d)); }
+  let first=0, focus=0, done=0, added=0, blocks=0; const hours={};
+  days.forEach(ds=>{ const st=S.stats.days[ds]; if(!st)return; first+=st.first?1:0; focus+=st.focus; done+=st.done; added+=st.added; blocks+=st.blocks;
+    for(const h in st.hours) hours[h]=(hours[h]||0)+st.hours[h]; });
+  let bestH=null,bestV=0; for(const h in hours){ if(hours[h]>bestV){bestV=hours[h];bestH=h;} }
+  const defers=Object.entries(S.stats.defers).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  let h=`<h1>Your week</h1><p class="sub">Just facts. No grades.</p>
+  <div class="grid4 mt16" style="grid-template-columns:1fr 1fr;gap:8px">
+    <div class="statcard"><div class="n">${first}<span class="small"> of 7</span></div><div class="small">days you started first stones</div></div>
+    <div class="statcard"><div class="n">${focus}</div><div class="small">minutes of focus</div></div>
+    <div class="statcard"><div class="n">${done}<span class="small"> / ${added}</span></div><div class="small">done vs added</div></div>
+    <div class="statcard"><div class="n">${blocks}</div><div class="small">blocks finished</div></div>
+  </div>`;
+  if(bestH!==null){ const hh=+bestH; h+=`<div class="card mt12"><div class="small">Your best focus window</div><div style="margin-top:3px">Around ${hh%12||12} ${hh>=12?'pm':'am'} — protect it.</div></div>`; }
+  if(defers.length){
+    h+=`<p class="small mt16">Keeps sliding — maybe split it smaller?</p>`;
+    defers.forEach(([t,c])=>{ h+=`<div class="card mt8 row"><span class="grow" style="font-size:14px">${esc(t)}</span><span class="tag">moved ${c}×</span></div>`; });
+  }
+  h+=`<button class="btn ghost mt20" onclick="dayReview()">Today's review (only if you want it)</button>`;
+  return h;
+}
+function dayReview(){
+  const st=dayStat(); const doneList=S.todos.filter(t=>t.done&&t.doneDate===today());
+  sheet(`<h3 class="serif" style="font-weight:400;margin:0 0 8px">Today, plainly</h3>
+  <div class="item"><span class="txt">Focus</span><span class="small">${st.focus} min · ${st.blocks} block${st.blocks===1?'':'s'}</span></div>
+  <div class="item"><span class="txt">Finished</span><span class="small">${st.done} task${st.done===1?'':'s'}</span></div>
+  <div class="item"><span class="txt">First stone</span><span class="small">${st.first?'started':'not yet — tomorrow is fine'}</span></div>
+  ${doneList.map(t=>`<div class="item"><span class="txt done-txt">${esc(t.text)}</span></div>`).join('')}
+  <p class="small mt12">Partly done is still done work.</p>`);
+}
+/* ---------- settings ---------- */
+function vSettings(){
+  const np=('Notification' in window)?Notification.permission:'none';
+  return `<h1>Settings</h1>
+  <div class="card mt16 row"><span class="grow">Look</span>
+    <button class="chip ${S.theme==='light'?'on':''}" onclick="S.theme='light';save();render()">Light</button>
+    <button class="chip ${S.theme==='dark'?'on':''}" onclick="S.theme='dark';save();render()">Dark</button></div>
+  <div class="card mt8 row"><div class="grow">Pop-up alerts<div class="small">${np==='granted'?'On — reminders will pop up.':np==='denied'?'Blocked in browser settings.':'Off.'}</div></div>
+    ${np!=='granted'?`<button class="chip" onclick="askNotif()">Turn on</button>`:''}</div>
+  <div class="card mt8"><div>Your data</div><div class="small mt8">Lives on this device only. Closing the app loses nothing.</div></div>
+  <p class="small center mt20">Stillstone · made for one person: you.</p>`;
+}
+/* ---------- layer helpers ---------- */
+function layer(html, keep){ document.getElementById('layer').innerHTML=html; }
+function sheet(inner){ layer(`<div class="sheet-back" onclick="closeLayer()"></div><div class="sheet">${inner}</div>`); }
+function closeLayer(){ document.getElementById('layer').innerHTML=''; if(S.block) showRun(); else if(S.brk) showBreak(); }
+/* ---------- boot ---------- */
+load(); rollover(); render();
+if(S.block) showRun(); else if(S.brk) showBreak();
+setInterval(tickBlock, 1000);
+setInterval(checkReminders, 15000);
+setInterval(()=>{ const td=today(); if(S.firstToday.date!==td){ rollover(); render(); } }, 60000);
+checkReminders();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden){
+    const td=today(); if(S.firstToday.date!==td){ rollover(); render(); }
+    tickBlock(); checkReminders();
+  }
+});
+</script>
+</body>
+</html>
